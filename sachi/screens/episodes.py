@@ -16,6 +16,7 @@ from textual.widgets import (
     Select,
     SelectionList,
 )
+from textual.widgets.select import NoSelection
 
 from sachi.models import SachiMatch
 from sachi.screens.rename import RenameScreen
@@ -51,7 +52,6 @@ class EpisodesScreen(Screen):
         ("r", "replace_selection", "Replace Selection"),
     ]
 
-    sachi_source: reactive[SachiSource | None] = reactive(None)
     sachi_parent: reactive[SachiParentModel | None] = reactive(None)
     sachi_episodes: reactive[list[SachiEpisodeModel]] = reactive([])
 
@@ -84,24 +84,23 @@ class EpisodesScreen(Screen):
     @work
     @on(Input.Submitted, "#search-input")
     async def search(self, event: Input.Submitted):
-        select = self.query_one(Select[type[SachiSource]])
-        if not isinstance(select.value, type):
+        source_type = self.query_one(Select[type[SachiSource]]).value
+        if isinstance(source_type, NoSelection):
             return
 
-        self.sachi_source = select.value.get_instance()
-        parents = await self.sachi_source.search(event.value)
-        self.sachi_parent = await self.app.push_screen_wait(
-            ParentSelectionModal(parents)
-        )
+        source = source_type.get_instance()
+        parents = await source.search(event.value)
+        parent = await self.app.push_screen_wait(ParentSelectionModal(parents))
+        self.sachi_parent = parent
 
-        self.sachi_episodes = await self.sachi_source.get_episodes(self.sachi_parent)
+        self.sachi_episodes = await source.get_episodes(parent)
 
         sel_list = self.query_one(SelectionList[int])
         sel_list.clear_options()
         sel_list.add_options(
             (
                 (
-                    f"{self.sachi_parent.title} ({self.sachi_parent.year}) "
+                    f"{parent.title} ({parent.year}) "
                     f"- {ep.season:02}x{ep.episode:02} - {ep.name}"
                 ),
                 i,

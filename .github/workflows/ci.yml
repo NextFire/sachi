@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
-      - run: uv run --frozen pyright sachi/
+      - run: uv run --frozen ty check sachi/
       - run: uv run --frozen ruff check sachi/
         if: always()
 

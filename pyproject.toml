@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pyright==1.1.414", "ruff==0.17.6", "textual-dev==1.8.0"]
+dev = ["ruff==0.17.6", "textual-dev==1.8.0", "ty==1.1.0"]
 
 [project.scripts]
 sachi = "sachi:cli_app"
@@ -36,9 +36,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.version]
 source = "vcs"
-
-[tool.pyright]
-pythonVersion = "3.12"
 
 [tool.ruff.lint]
 extend-select = ["I"]
